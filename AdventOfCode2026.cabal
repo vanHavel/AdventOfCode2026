@@ -1,0 +1,41 @@
+cabal-version:      3.0
+name:               AdventOfCode2026
+version:            0.1.0.0
+synopsis:           My solutions to Advent of Code 2026
+
+-- A longer description of the package.
+-- description:
+homepage:           https://github.com/vanhavel/adventofcode2026
+
+-- A URL where users can report bugs.
+-- bug-reports:
+license:            MIT
+license-file:       LICENSE
+author:             Lukas Huwald
+maintainer:         dev.lukas.huwald@gmail.com
+
+-- A copyright notice.
+-- copyright:
+category:           Development
+extra-source-files:
+    README.md
+
+executable AdventOfCode2026
+    main-is:          Main.hs
+
+    -- Modules included in this executable, other than Main.
+    other-modules:    Switcher, Utils, Grid, Grid3, AStar, Interval, Try
+
+    -- LANGUAGE extensions used by modules in this package.
+    -- other-extensions:
+    build-depends:    base        ^>=4.20.2.0,
+                      composition ^>=1.0.2.2,
+                      split       ^>=0.2.5.1,
+                      containers  ^>=0.7,
+                      array       ^>=0.5.8.0,
+                      mtl         ^>=2.3.1,
+                      pqueue      ^>=1.5.0.0,
+                      safe        ^>=0.3.21
+    hs-source-dirs:   app,src
+    default-language: GHC2021
+    ghc-options:      -fprof-auto

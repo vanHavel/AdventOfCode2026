@@ -1,0 +1,6 @@
+with-compiler: ghc-9.10.3
+packages: .
+optimization: 2
+profiling: True
+library-profiling: True
+profiling-detail: all
