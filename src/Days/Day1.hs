@@ -7,6 +7,7 @@ import Data.List
 
 run :: String -> (String, String)
 run s = 
-    let grouped = filter (/= [""]) $ groupBy ((> 0) .: min `on` length) $ lines s 
-        calories = map (sum . map read) $ grouped
-    in both show (maximum calories, sum $ take 3 $ reverse . sort $ calories)
+    let nums = map read $ lines s 
+        counts = map (\l -> (head l, length l)) . group $ sort nums
+        sortedCounts = sortBy (compare `on` snd) counts
+    in both (show . product . map fst . take 3) (reverse sortedCounts, sortedCounts)
