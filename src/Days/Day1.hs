@@ -1,6 +1,7 @@
 module Days.Day1 where 
 
 import Utils
+
 import Data.Composition
 import Data.Function
 import Data.List
