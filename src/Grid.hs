@@ -29,3 +29,9 @@ posWhere f = map fst . filter (f . snd) . assocs
 manhattan :: Position -> Position -> Int 
 manhattan (y1, x1) (y2, x2) = abs (y1 - y2) + abs (x1 - x2)
 
+parseGrid :: [[a]] -> Array Position a
+parseGrid xs = 
+  let n = length xs
+      m = length (head xs)
+  in listArray ((0, 0), (n-1, m-1)) (concat xs)
+
