@@ -5,6 +5,8 @@ import Data.Composition
 import Data.Function
 import Data.List.Split
 
+import qualified Data.Set as Set
+
 both :: (a -> b) -> (a, a) -> (b, b)
 both f = bimap f f
 
@@ -30,3 +32,6 @@ self f x = f x x
 
 mean :: [Int] -> Int 
 mean xs = div (sum xs) (length xs)
+
+uniq :: Ord a => [a] -> [a]
+uniq = Set.toList . Set.fromList
