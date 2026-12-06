@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+DAYS_DIR="$SCRIPT_DIR/src/Days"
+DATA_DIR="$SCRIPT_DIR/data"
+SWITCHER_FILE="$SCRIPT_DIR/src/Switcher.hs"
+CABAL_FILE="$SCRIPT_DIR/AdventOfCode2026.cabal"
+
+if [ $# -gt 1 ]; then
+    echo "Usage: $(basename "$0") [day_number]" >&2
+    exit 1
+fi
+
+if [ $# -eq 1 ]; then
+    DAY="$1"
+else
+    # Default to next day number based on existing src/Days/Day*.hs files
+    MAX_DAY=0
+    for f in "$DAYS_DIR"/Day*.hs; do
+        [ -e "$f" ] || continue
+        base="$(basename "$f")"
+        num="${base#Day}"
+        num="${num%.hs}"
+        if [[ "$num" =~ ^[0-9]+$ ]] && [ "$num" -gt "$MAX_DAY" ]; then
+            MAX_DAY="$num"
+        fi
+    done
+    DAY=$((MAX_DAY + 1))
+fi
+
+if ! [[ "$DAY" =~ ^[1-9][0-9]*$ ]]; then
+    echo "Error: day must be a positive integer, got '$DAY'" >&2
+    exit 1
+fi
+
+DAY_FILE="$DAYS_DIR/Day${DAY}.hs"
+DATA_FILE="$DATA_DIR/day${DAY}.txt"
+MODULE_NAME="Days.Day${DAY}"
+
+if [ -e "$DAY_FILE" ]; then
+    echo "Error: $DAY_FILE already exists" >&2
+    exit 1
+fi
+
+mkdir -p "$DAYS_DIR" "$DATA_DIR"
+
+# 1. Create src/Days/Day<N>.hs
+cat > "$DAY_FILE" <<EOF
+module ${MODULE_NAME} where
+
+import Utils
+
+run :: String -> (String, String)
+run s =
+    let a = 1
+    in both show (1, 1)
+EOF
+echo "Created $DAY_FILE"
+
+# 2. Create empty data/day<N>.txt if it doesn't exist
+if [ ! -e "$DATA_FILE" ]; then
+    : > "$DATA_FILE"
+    echo "Created $DATA_FILE"
+fi
+
+# 3. Update src/Switcher.hs
+TMP_SWITCHER="$(mktemp)"
+awk -v day="$DAY" -v mod="$MODULE_NAME" '
+{
+    lines[NR] = $0
+    if ($0 ~ "^import " mod "([[:space:]]|\\()") has_import = 1
+    if ($0 ~ "^runDay " day "[[:space:]]") has_case = 1
+    if ($0 ~ "^import Days\\.Day") last_import = NR
+    if ($0 ~ "^runDay ::") sig_line = NR
+    if ($0 ~ "^runDay d _") fallback_line = NR
+}
+END {
+    for (i = 1; i <= NR; i++) {
+        if (!has_import && last_import == 0 && i == sig_line) {
+            print "import " mod " (run)"
+            print ""
+        }
+        if (!has_case && i == fallback_line) {
+            print "runDay " day " s = " mod ".run s"
+        }
+        print lines[i]
+        if (!has_import && i == last_import) {
+            print "import " mod " (run)"
+        }
+    }
+    if (!has_case && fallback_line == 0) {
+        print "runDay " day " s = " mod ".run s"
+    }
+}
+' "$SWITCHER_FILE" > "$TMP_SWITCHER"
+mv "$TMP_SWITCHER" "$SWITCHER_FILE"
+echo "Updated $SWITCHER_FILE"
+
+# 4. Update AdventOfCode2026.cabal
+if ! grep -qE "(^|[,[:space:]])${MODULE_NAME}([,[:space:]]|$)" "$CABAL_FILE"; then
+    TMP_CABAL="$(mktemp)"
+    awk -v mod="$MODULE_NAME" '
+    /^[[:space:]]*other-modules:/ {
+        sub(/[[:space:]]+$/, "")
+        print $0 ", " mod
+        next
+    }
+    { print }
+    ' "$CABAL_FILE" > "$TMP_CABAL"
+    mv "$TMP_CABAL" "$CABAL_FILE"
+    echo "Updated $CABAL_FILE"
+fi

@@ -35,3 +35,9 @@ mean xs = div (sum xs) (length xs)
 
 uniq :: Ord a => [a] -> [a]
 uniq = Set.toList . Set.fromList
+
+allEqual :: (Eq a) => [a] -> Bool
+allEqual [] = True
+allEqual [x] = True
+allEqual (x:y:xs) | x /= y    = False
+                  | otherwise = allEqual (y:xs)
