@@ -15,6 +15,12 @@ move (py, px) D = (py + 1, px)
 move (py, px) L = (py, px - 1)
 move (py, px) R = (py, px + 1)
 
+gridAdd :: Position -> (Int, Int) -> Position
+gridAdd (p1, p2) (v1, v2) = (p1 + v1, p2 + v2)
+
+gridSub :: Position -> (Int, Int) -> Position
+gridSub pos (v1, v2) = gridAdd pos (-v1, -v2)
+
 turnLeft :: Direction -> Direction 
 turnLeft U = L; turnLeft L = D; turnLeft D = R; turnLeft R = U 
 turnRight :: Direction -> Direction 
