@@ -25,6 +25,8 @@ turnLeft :: Direction -> Direction
 turnLeft U = L; turnLeft L = D; turnLeft D = R; turnLeft R = U 
 turnRight :: Direction -> Direction 
 turnRight = turnLeft . turnLeft . turnLeft
+inverse :: Direction -> Direction
+inverse = turnLeft . turnLeft
 
 inBounds :: ((Int, Int), (Int, Int)) -> (Int, Int) -> Bool 
 inBounds ((ly, lx), (uy, ux)) (y, x) = lx <= x && x <= ux && ly <= y && y <= uy
@@ -41,3 +43,5 @@ parseGrid xs =
       m = length (head xs)
   in listArray ((0, 0), (n-1, m-1)) (concat xs)
 
+neighbors :: Position -> [Position]
+neighbors p = [move p dir | dir <- allDirs]
