@@ -24,7 +24,7 @@ executable AdventOfCode2026
     main-is:          Main.hs
 
     -- Modules included in this executable, other than Main.
-    other-modules:    Switcher, Utils, Grid, Grid3, AStar, Interval, Try, Days.Day1, Days.Day2, Days.Day3, Days.Day4, Days.Day5, Days.Day6, Days.Day7, Days.Day8, Days.Day9
+    other-modules:    Switcher, Utils, Grid, Grid3, AStar, Interval, Try, Days.Day1, Days.Day2, Days.Day3, Days.Day4, Days.Day5, Days.Day6, Days.Day7, Days.Day8, Days.Day9, Days.Day10
 
     -- LANGUAGE extensions used by modules in this package.
     -- other-extensions:
@@ -36,8 +36,13 @@ executable AdventOfCode2026
                       mtl         ^>=2.3.1,
                       pqueue      ^>=1.5.0.0,
                       safe        ^>=0.3.21,
-					  split       ^>=0.2.5.1,
-					  text        ^>=2.1.3
+                      split       ^>=0.2.5.1,
+                      text        ^>=2.1.3,
+                      parallel    ^>=3.3.0.0
     hs-source-dirs:   app,src
     default-language: GHC2021
     ghc-options:      -fprof-auto
+                      -O2
+                      -threaded
+                      -rtsopts
+                      "-with-rtsopts=-N"

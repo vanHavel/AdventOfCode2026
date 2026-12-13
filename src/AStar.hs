@@ -37,7 +37,7 @@ runAStar h succFun goal open closed =
       if goal next  
         then (c, next)
         -- check if node already visited
-        else if elem next closed
+        else if Set.member next closed
             then runAStar h succFun goal (deleteMin open) closed
             else
                 -- add to closed list
