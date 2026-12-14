@@ -10,6 +10,7 @@ import Days.Day7 (run)
 import Days.Day8 (run)
 import Days.Day9 (run)
 import Days.Day10 (run)
+import Days.Day11 (run)
 
 runDay :: Int -> String -> (String, String)
 runDay 1 s = Days.Day1.run s
@@ -22,4 +23,5 @@ runDay 7 s = Days.Day7.run s
 runDay 8 s = Days.Day8.run s
 runDay 9 s = Days.Day9.run s
 runDay 10 s = Days.Day10.run s
+runDay 11 s = Days.Day11.run s
 runDay d _ = error $ "Day " ++ show d ++ " not implemented yet"
