@@ -2,8 +2,12 @@ module Days.Day9 where
 
 import Utils
 import Grid
+import UnionFind
 
 import Data.Array
+import Data.Array.ST
+import Control.Monad.ST
+import qualified Data.Map as Map
 
 trace :: Direction -> Direction -> Char
 trace U D = '|'
@@ -53,8 +57,49 @@ update grid = grid // updates
 fill ::  Array Position Char -> Array Position Char
 fill grid = let rec = update grid in if rec == grid then grid else fill rec
 
+check :: Array Position Char -> Bool
+check grid = [] == [ pos |
+    pos <- range (bounds grid), grid ! pos == '.',
+    let ns = neighborhood grid pos, let cs = map fst $ filter snd ns,
+    (length cs >= 3) || (length ns <= 1)
+  ]
+  
+noLoop :: Array Position Char -> Bool
+noLoop grid = 
+  let comps = filter (\c -> length c > 1) $ components grid
+  in if null (posWhere (== '.') grid) && length comps == 1 then True
+    else all (\e -> length e == 2) [ends | comp <- comps, 
+                                           let ends = [pos | pos <- comp, let ns = neighborhood grid pos, 
+                                                             let free = filter (\n -> (not $ snd n) && (elem (fst n) (connects $ grid ! pos))) ns, 
+                                                             length free == 1]
+                               ]
+
+components :: Array Position Char -> [[Position]]
+components grid = runST $ do
+    world <- newListArray (1, n) [1..n]
+    unionFind mappedEdges world
+    groups <- allRegions world
+    return $ map (\g -> map (\i -> elemMap Map.! i) g) groups
+  where elements = [pos | pos <- range (bounds grid), not $ elem (grid ! pos) ".#"]
+        edges = [(pos, move pos dir) | pos <- elements, dir <- map fst $ filter snd $ neighborhood grid pos, elem dir (connects $ grid ! pos)]
+        n = length elements
+        indexMap = Map.fromList (zip elements [1..])
+        elemMap = Map.fromList (zip [1..] elements)
+        mappedEdges = map (\(a, b) -> (indexMap Map.! a, indexMap Map.! b)) edges
+
+complete :: Array Position Char -> Maybe (Array Position Char)
+complete grid = 
+  if free == [] then (if check grid then Just grid else Nothing)
+  else firstJust [complete updated | option <- options, let updated = fill (grid // [option]), check updated, noLoop updated]
+  where free = posWhere (== '.') grid
+        (checkPos, checkDir) = head $ [(pos, c) | pos <- free, let ns = neighborhood grid pos, let cs = map fst $ filter snd ns, 
+                                                  length cs == 1, c <- cs]
+        options = [(checkPos, val) | let ns = neighborhood grid checkPos, val <- "7FJL-|", 
+                                elem checkDir (connects val), all (\d -> elem d (map fst ns)) (connects val)]
+
 run :: String -> (String, String)
 run s =
     let grid = parseGrid $ lines s
         filled = fill grid
-    in (show $ gridCost filled, show $ elems filled)
+        Just solved = complete filled
+    in (show $ gridCost filled, show $ gridCost solved)

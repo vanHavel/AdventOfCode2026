@@ -4,6 +4,7 @@ import Data.Bifunctor
 import Data.Composition
 import Data.Function
 import Data.List.Split
+import Data.Maybe
 
 import qualified Data.Set as Set
 
@@ -41,3 +42,8 @@ allEqual [] = True
 allEqual [x] = True
 allEqual (x:y:xs) | x /= y    = False
                   | otherwise = allEqual (y:xs)
+
+firstJust :: [Maybe a] -> Maybe a
+firstJust [] = Nothing
+firstJust (Nothing:xs) = firstJust xs
+firstJust ((Just x):xs) = Just x
