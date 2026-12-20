@@ -45,3 +45,7 @@ parseGrid xs =
 
 neighbors :: Position -> [Position]
 neighbors p = [move p dir | dir <- allDirs]
+
+width :: Array Position a -> Int
+width grid = 
+  let ((miny, minx), (maxy, maxx)) = bounds grid in (maxx - minx + 1)
