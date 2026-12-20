@@ -31,7 +31,7 @@ genAStarSearch initial h succFun goal = runAStar h succFun goal open Set.empty w
     
 -- run A*, returning cost of best solution and the final state reached
 runAStar :: (Ord a) => Heuristic a -> SuccFun a -> GoalTest a -> MinQueue (Node a) -> Set a -> (Int, a)
-runAStar h succFun goal open closed = 
+runAStar h succFun goal open closed = if (Data.PQueue.Min.null open) then (-1, undefined) else
     let Node f c next = findMin open in
     -- check for goal
       if goal next  
